@@ -1,0 +1,10 @@
+SMARTFLOW AI - 1-Tap Launch Guide
+===================================
+
+Dusre Laptop par Kaise Kholein (2 Simple Steps):
+1. Is ZIP file par Right-Click -> "Extract All..." karein.
+2. Extracted folder kholkar "OPEN_SMARTFLOW_AI.bat" par double-click (1 tap) karein.
+
+- Pehli baar open karne par Python packages (~1-3 min) khud install honge aur browser me SMARTFLOW AI Dashboard (http://127.0.0.1:8000) automatic khul jayega.
+- Agli baar se 2-3 second me seedha browser me open ho jayega.
+- Prerequisite: Python 3.10+ installed ho ("Add Python to PATH" checked). Node.js ki zaroorat nahi hai kyunki UI pre-built included hai.
