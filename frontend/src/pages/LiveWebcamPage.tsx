@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Camera, CameraOff, CheckCircle2, Film, Play, RefreshCw, Square, Upload } from 'lucide-react';
-import { api, createDetectionWebSocket } from '../services/api';
+import { api, createDetectionWebSocket, resolveBackendUrl } from '../services/api';
 import { useTraffic } from '../context/TrafficContext';
 import { WebcamOverlayCanvas } from '../components/WebcamOverlayCanvas';
 import { SourceBadge } from '../components/SourceBadge';
@@ -57,6 +57,7 @@ export const LiveWebcamPage: React.FC = () => {
   const inFlightRef = useRef<boolean>(false);
   const inFlightSinceRef = useRef<number>(0);
   const wsConnectingSinceRef = useRef<number>(0);
+  const sampleObjectUrlRef = useRef<string | null>(null);
 
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>('');
@@ -142,6 +143,10 @@ export const LiveWebcamPage: React.FC = () => {
         videoRef.current.loop = false;
         videoRef.current.srcObject = null;
       }
+      if (sampleObjectUrlRef.current) {
+        URL.revokeObjectURL(sampleObjectUrlRef.current);
+        sampleObjectUrlRef.current = null;
+      }
       inFlightRef.current = false;
       inFlightSinceRef.current = 0;
       setWebcamActive(false);
@@ -182,6 +187,10 @@ export const LiveWebcamPage: React.FC = () => {
         videoRef.current.pause();
         videoRef.current.removeAttribute('src');
         videoRef.current.srcObject = null;
+      }
+      if (sampleObjectUrlRef.current) {
+        URL.revokeObjectURL(sampleObjectUrlRef.current);
+        sampleObjectUrlRef.current = null;
       }
       setWebcamActive(false);
     };
@@ -287,9 +296,17 @@ export const LiveWebcamPage: React.FC = () => {
           selectedDeviceId === '__sample_4way__'
             ? 'Built-in 4-Way Indian Chauraha Road Cam'
             : 'Built-in Indian City Street Road Cam';
+        const resp = await fetch(resolveBackendUrl(`/api/v1/monitoring/sample-cctv/${clipName}`));
+        if (!resp.ok) throw new Error('Failed to load sample road feed.');
+        const blob = await resp.blob();
+        if (sampleObjectUrlRef.current) {
+          URL.revokeObjectURL(sampleObjectUrlRef.current);
+        }
+        const blobUrl = URL.createObjectURL(blob);
+        sampleObjectUrlRef.current = blobUrl;
         if (videoRef.current) {
           videoRef.current.srcObject = null;
-          videoRef.current.src = `/api/v1/monitoring/sample-cctv/${clipName}`;
+          videoRef.current.src = blobUrl;
           videoRef.current.loop = true;
           videoRef.current.muted = true;
           await videoRef.current.play();

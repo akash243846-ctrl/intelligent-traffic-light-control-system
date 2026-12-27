@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: smartflow-ai-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/v1/system/health/public
+    envVars:
+      - key: SMARTFLOW_CORS_ORIGIN_REGEX
+        value: https://.*\.vercel\.app

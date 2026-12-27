@@ -24,7 +24,7 @@ import {
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { SourceBadge } from '../components/SourceBadge';
 import { useTraffic } from '../context/TrafficContext';
-import { api, createDetectionWebSocket } from '../services/api';
+import { api, createDetectionWebSocket, resolveBackendUrl } from '../services/api';
 
 type SampleClip = { filename: string; size_mb: number; download_url: string };
 type FourWayArm = 'North' | 'South' | 'East' | 'West';
@@ -584,7 +584,7 @@ export const CctvAnalyzerPage: React.FC = () => {
     setLoadingSample(clip.filename);
     setErrorMsg('');
     try {
-      const resp = await fetch(clip.download_url);
+      const resp = await fetch(resolveBackendUrl(clip.download_url));
       if (!resp.ok) throw new Error('Failed to fetch sample video.');
       const blob = await resp.blob();
       const file = new File([blob], clip.filename, { type: 'video/mp4' });
@@ -922,7 +922,7 @@ export const CctvAnalyzerPage: React.FC = () => {
                     )}
                   </button>
                   <a
-                    href={clip.download_url}
+                    href={resolveBackendUrl(clip.download_url)}
                     download={clip.filename}
                     className="btn-ghost py-1.5 px-2.5 text-xs flex items-center gap-1 border border-indigo-400/30"
                     title="Download clip"

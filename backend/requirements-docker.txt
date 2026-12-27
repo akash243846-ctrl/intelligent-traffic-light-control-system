@@ -1,0 +1,26 @@
+# CPU-only container dependencies (PyTorch CPU wheels are installed separately in Dockerfile
+# to avoid ~5 GB of unused NVIDIA CUDA binaries that break cloud/serverless size limits)
+fastapi>=0.120.0
+uvicorn[standard]>=0.30.0
+websockets>=13.0
+python-multipart>=0.0.9
+
+SQLAlchemy>=2.0.30
+aiosqlite>=0.20.0
+
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+PyJWT>=2.9.0
+bcrypt>=4.2.0
+python-dotenv>=1.0.1
+
+ultralytics>=8.3.0
+opencv-python-headless>=4.10.0
+numpy>=1.26.0
+pillow>=10.4.0
+lapx>=0.5.5
+scipy>=1.13.0
+PyYAML>=6.0.1
+
+psutil>=6.0.0
+httpx>=0.27.0

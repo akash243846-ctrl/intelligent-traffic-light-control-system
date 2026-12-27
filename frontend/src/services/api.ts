@@ -1,4 +1,13 @@
-const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1';
+const API_BASE = (import.meta.env.VITE_API_BASE || '/api/v1').replace(/\/+$/, '');
+
+export function resolveBackendUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  if (API_BASE.startsWith('http://') || API_BASE.startsWith('https://')) {
+    const origin = API_BASE.replace(/\/api\/v1$/i, '').replace(/\/+$/, '');
+    return path.startsWith('/') ? `${origin}${path}` : `${API_BASE}/${path.replace(/^\/+/, '')}`;
+  }
+  return path.startsWith('/') ? path : `${API_BASE}/${path.replace(/^\/+/, '')}`;
+}
 
 export function getStoredToken(): string | null {
   return localStorage.getItem('smartflow_token');
@@ -165,7 +174,11 @@ export const api = {
 
 export function createDetectionWebSocket(junctionId: number): WebSocket {
   const token = getStoredToken() || '';
+  const wsPath = resolveBackendUrl(`/api/v1/monitoring/ws/detect/${junctionId}?token=${encodeURIComponent(token)}`);
+  if (/^https?:\/\//i.test(wsPath)) {
+    return new WebSocket(wsPath.replace(/^http/i, 'ws'));
+  }
   const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
   const host = window.location.host;
-  return new WebSocket(`${proto}://${host}/api/v1/monitoring/ws/detect/${junctionId}?token=${encodeURIComponent(token)}`);
+  return new WebSocket(`${proto}://${host}${wsPath}`);
 }

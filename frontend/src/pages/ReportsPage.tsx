@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Download, FileText } from 'lucide-react';
-import { api, getStoredToken } from '../services/api';
+import { api, getStoredToken, resolveBackendUrl } from '../services/api';
 import { useTraffic } from '../context/TrafficContext';
 
 export const ReportsPage: React.FC = () => {
@@ -36,7 +36,7 @@ export const ReportsPage: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <a
-            href="/api/v1/reports/project-report-docx"
+            href={resolveBackendUrl('/api/v1/reports/project-report-docx')}
             download="SMARTFLOW_AI_Project_Report.docx"
             className="px-4 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-bold text-xs flex items-center gap-1.5"
           >
