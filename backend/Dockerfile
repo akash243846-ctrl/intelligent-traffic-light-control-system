@@ -21,7 +21,10 @@ COPY backend /app/backend
 COPY sample_cctv /app/sample_cctv
 COPY docs /app/docs
 
-WORKDIR /app/backend
-EXPOSE 8000
+# Ensure UID 1000 containers (e.g., Hugging Face Spaces) can write SQLite DB, .runtime_secret, and temp uploads
+RUN chmod -R a+rwX /app
 
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+WORKDIR /app/backend
+EXPOSE 7860 8000
+
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860}"]

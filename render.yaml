@@ -1,10 +1,12 @@
+# Note: PyTorch + YOLO11n requires ~800 MB RAM at runtime (Render Free tier is 512 MB RAM and may OOM).
+# Use Render Starter (2 GB RAM) / Railway, or deploy this same Dockerfile FREE on Hugging Face Spaces (16 GB RAM).
 services:
   - type: web
     name: smartflow-ai-backend
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
-    plan: free
+    plan: starter
     healthCheckPath: /api/v1/system/health/public
     envVars:
       - key: SMARTFLOW_CORS_ORIGIN_REGEX

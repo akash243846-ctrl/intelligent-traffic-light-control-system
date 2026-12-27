@@ -45,10 +45,10 @@ An enterprise-style, full-stack Intelligent Traffic Management System demonstrat
 > **Why Backend Does Not Deploy Directly to Vercel Serverless (`LAMBDA_SIZE_EXCEEDED`):**
 > Vercel Python Serverless Functions enforce a hard **500 MB** bundle size limit and do not support persistent stateful WebSockets (`/api/v1/monitoring/ws/detect/...`) or writable SQLite files. Installing `torch` + `torchvision` + `ultralytics` + `opencv-python` on Linux pulls GPU CUDA binaries (~6 GB total).
 >
-> **Recommended Split Deployment (Free Tier Compatible):**
-> 1. **Deploy Backend via Docker on Render / Railway / Hugging Face Spaces** (uses CPU-only PyTorch wheels via [`backend/Dockerfile`](backend/Dockerfile) and [`render.yaml`](render.yaml) — zero CUDA bloat, full YOLO11n + OpenCV + WebSockets + SQLite).
+> **Recommended Split Deployment:**
+> 1. **Deploy Backend via Docker on Hugging Face Spaces (Free 16 GB RAM) or Railway / Render Starter (~2 GB RAM)** — uses CPU-only PyTorch wheels via [`backend/Dockerfile`](backend/Dockerfile) and [`render.yaml`](render.yaml) (PyTorch + YOLO11n uses ~785 MB RAM at runtime, so 512 MB free tiers are too small).
 > 2. **Deploy Frontend on Vercel:**
->    - Set Vercel **Root Directory** to `frontend`.
+>    - Set Vercel **Root Directory** to `frontend` (never `backend`).
 >    - Add environment variable: `VITE_API_BASE=https://<your-backend-url>/api/v1`.
 >    - [`frontend/vercel.json`](frontend/vercel.json) handles SPA route refreshes automatically, and [`backend/app/core/config.py`](backend/app/core/config.py) already allows `https://*.vercel.app` via `cors_origin_regex`.
 
